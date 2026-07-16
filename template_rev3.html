@@ -1,0 +1,405 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>サッカー当番 連絡文作成ツール</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        /* スマホでのチェックボックス用スタイル */
+        .checkbox-label {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 10px 4px;
+            border: 1px solid #d1d5db;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.2s;
+            user-select: none;
+            text-align: center;
+            font-size: 0.75rem;
+        }
+        .checkbox-input:checked + .checkbox-label {
+            background-color: #eff6ff;
+            border-color: #3b82f6;
+            color: #1d4ed8;
+            font-weight: bold;
+        }
+    </style>
+</head>
+<body class="bg-gray-100 py-4 px-3 sm:px-6 lg:px-8">
+
+    <div class="max-w-md mx-auto bg-white rounded-xl shadow-md overflow-hidden p-5">
+        <h1 class="text-xl font-bold text-center text-blue-600 mb-5">⚽ 当番連絡文 作成ツール</h1>
+
+        <!-- 入力フォーム -->
+        <div class="space-y-4">
+            
+            <!-- 基本情報 -->
+            <div class="bg-blue-50 p-3 rounded-lg space-y-3">
+                <h2 class="font-bold text-blue-800 text-sm border-b pb-1 border-blue-200">📌 基本情報</h2>
+                
+                <div>
+                    <label class="block text-xs font-bold text-gray-700">試合名・大会名（タイトル用）</label>
+                    <input type="text" id="matchName" value="サッカー活動" placeholder="例: 〇〇カップ、TRM" class="mt-1 block w-full rounded-md border-gray-300 shadow-sm p-2 border focus:ring-blue-500 focus:border-blue-500 text-sm font-bold text-blue-700">
+                </div>
+
+                <div>
+                    <label class="block text-xs font-bold text-gray-700">当番名（あなたの名前）</label>
+                    <input type="text" id="touban" placeholder="例: 山田・鈴木" class="mt-1 block w-full rounded-md border-gray-300 shadow-sm p-2 border text-sm">
+                </div>
+
+                <div>
+                    <label class="block text-xs font-bold text-gray-700">日付</label>
+                    <input type="date" id="matchDate" class="mt-1 block w-full rounded-md border-gray-300 shadow-sm p-2 border text-sm font-bold">
+                </div>
+            </div>
+
+            <!-- 場所・集合・開始時間 -->
+            <div class="bg-green-50 p-3 rounded-lg space-y-3">
+                <h2 class="font-bold text-green-800 text-sm border-b pb-1 border-green-200">📍 場所・集合・時間</h2>
+                
+                <div>
+                    <label class="block text-xs font-bold text-gray-700">▶場所</label>
+                    <input type="text" id="location" placeholder="例: 〇〇小学校グラウンド" class="mt-1 block w-full rounded-md border-gray-300 shadow-sm p-2 border text-sm">
+                </div>
+
+                <div>
+                    <label class="block text-xs font-bold text-gray-700">▶集合場所</label>
+                    <input type="text" id="meetingPlace" placeholder="例: 学校東門、現地" class="mt-1 block w-full rounded-md border-gray-300 shadow-sm p-2 border text-sm">
+                </div>
+
+                <!-- 集合時間（5分刻み） -->
+                <div>
+                    <label class="block text-xs font-bold text-gray-700 mb-1">▶集合時間</label>
+                    <div class="flex items-center space-x-2 bg-white p-2 rounded-md border">
+                        <select id="meetingHour" class="block w-full text-center bg-transparent p-1 text-sm focus:outline-none">
+                            <script>
+                                for(let i=0; i<=23; i++) {
+                                    let selected = i === 8 ? "selected" : ""; // デフォルト朝8時
+                                    document.write(`<option value="${i}" ${selected}>${i}</option>`);
+                                }
+                            </script>
+                        </select>
+                        <span class="text-xs text-gray-500 font-bold">時</span>
+                        
+                        <select id="meetingMinute" class="block w-full text-center bg-transparent p-1 text-sm focus:outline-none">
+                            <script>
+                                for(let i=0; i<60; i+=5) {
+                                    document.write(`<option value="${i < 10 ? '0' + i : i}">${i < 10 ? '0' + i : i}</option>`);
+                                }
+                            </script>
+                        </select>
+                        <span class="text-xs text-gray-500 font-bold">分</span>
+                    </div>
+                </div>
+
+                <!-- 試合開始時間（5分刻み） -->
+                <div>
+                    <label class="block text-xs font-bold text-gray-700 mb-1">▶試合開始時間</label>
+                    <div class="flex items-center space-x-2 bg-white p-2 rounded-md border">
+                        <select id="startHour" class="block w-full text-center bg-transparent p-1 text-sm focus:outline-none">
+                            <script>
+                                for(let i=0; i<=23; i++) {
+                                    let selected = i === 9 ? "selected" : ""; // デフォルト朝9時
+                                    document.write(`<option value="${i}" ${selected}>${i}</option>`);
+                                }
+                            </script>
+                        </select>
+                        <span class="text-xs text-gray-500 font-bold">時</span>
+                        
+                        <select id="startMinute" class="block w-full text-center bg-transparent p-1 text-sm focus:outline-none">
+                            <script>
+                                for(let i=0; i<60; i+=5) {
+                                    let selected = i === 30 ? "selected" : ""; // デフォルト30分
+                                    document.write(`<option value="${i < 10 ? '0' + i : i}" ${selected}>${i < 10 ? '0' + i : i}</option>`);
+                                }
+                            </script>
+                        </select>
+                        <span class="text-xs text-gray-500 font-bold">分</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 試合情報 -->
+            <div class="bg-yellow-50 p-3 rounded-lg space-y-3">
+                <h2 class="font-bold text-yellow-800 text-sm border-b pb-1 border-yellow-200">🏃 試合・コーチ</h2>
+                
+                <div>
+                    <label class="block text-xs font-bold text-gray-700">▶引率コーチ</label>
+                    <input type="text" id="coach" placeholder="例: 高橋コーチ、佐藤監督" class="mt-1 block w-full rounded-md border-gray-300 shadow-sm p-2 border text-sm">
+                </div>
+
+                <!-- 試合形態 -->
+                <div>
+                    <label class="block text-xs font-bold text-gray-700 mb-1">▶試合形態</label>
+                    <div class="grid grid-cols-2 gap-2 mb-2">
+                        <!-- 何人制 -->
+                        <div class="flex items-center bg-white p-1 rounded border">
+                            <input type="number" id="playersCount" inputmode="numeric" pattern="[0-9]*" min="1" oninput="this.value = this.value.replace(/[^0-9]/g, '')" placeholder="例: 8" class="w-full text-center p-1 text-sm font-bold focus:outline-none">
+                            <span class="text-xs text-gray-500 pr-2 whitespace-nowrap">人制</span>
+                        </div>
+                        
+                        <!-- 参加選手数 -->
+                        <div class="flex items-center bg-white p-1 rounded border">
+                            <span class="text-xs text-gray-500 pl-1 whitespace-nowrap">参加:</span>
+                            <select id="totalPlayers" class="block w-full text-center p-1 text-sm bg-transparent focus:outline-none">
+                                <option value="">選択</option>
+                                <script>
+                                    for(let i=1; i<=25; i++) {
+                                        document.write(`<option value="${i}人">${i}人</option>`);
+                                    }
+                                </script>
+                            </select>
+                        </div>
+                    </div>
+                    
+                    <!-- 時間・ハーフ/1本 -->
+                    <div class="grid grid-cols-3 gap-1 items-center bg-white p-2 rounded border">
+                        <div class="col-span-1 flex items-center border-r pr-1">
+                            <input type="number" id="gameMinutes" inputmode="numeric" pattern="[0-9]*" min="1" oninput="this.value = this.value.replace(/[^0-9]/g, '')" placeholder="例: 15" value="20" class="w-full text-center font-bold text-sm focus:outline-none">
+                            <span class="text-xs text-gray-500">分</span>
+                        </div>
+                        <div class="col-span-2 flex justify-around pl-2">
+                            <label class="inline-flex items-center cursor-pointer">
+                                <input type="radio" name="gameType" value="分ハーフ" checked class="form-radio text-blue-600">
+                                <span class="ml-1 text-xs">ハーフ</span>
+                            </label>
+                            <label class="inline-flex items-center cursor-pointer">
+                                <input type="radio" name="gameType" value="分１本" class="form-radio text-blue-600">
+                                <span class="ml-1 text-xs">１本</span>
+                            </label>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 服装・持ち物 -->
+            <div class="bg-purple-50 p-3 rounded-lg space-y-3">
+                <h2 class="font-bold text-purple-800 text-sm border-b pb-1 border-purple-200">🎒 服装・持ち物</h2>
+                
+                <div>
+                    <label class="block text-xs font-bold text-gray-700">▶服装</label>
+                    <input type="text" id="clothing" value="青ユニ、白パンツ、白ソックス" class="mt-1 block w-full rounded-md border-gray-300 shadow-sm p-2 border text-sm">
+                </div>
+
+                <!-- 持ち物チェックボックス -->
+                <div>
+                    <label class="block text-xs font-bold text-gray-700 mb-2">▶持ち物（用具含む・複数選択可）</label>
+                    <div class="grid grid-cols-3 gap-2" id="belongingsContainer">
+                        <!-- 用具 -->
+                        <div>
+                            <input type="checkbox" id="item_ball" value="ボール" class="checkbox-input hidden" checked>
+                            <label for="item_ball" class="checkbox-label">⚽ ボール</label>
+                        </div>
+                        <div>
+                            <input type="checkbox" id="item_shin" value="すね当て" class="checkbox-input hidden" checked>
+                            <label for="item_shin" class="checkbox-label">🦶 すね当て</label>
+                        </div>
+                        <div>
+                            <input type="checkbox" id="item_shoes" value="シューズ" class="checkbox-input hidden" checked>
+                            <label for="item_shoes" class="checkbox-label">👟 シューズ</label>
+                        </div>
+                        
+                        <!-- 持ち物 -->
+                        <div>
+                            <input type="checkbox" id="item1" value="水筒" class="checkbox-input hidden" checked>
+                            <label for="item1" class="checkbox-label">🥛 水筒</label>
+                        </div>
+                        <div>
+                            <input type="checkbox" id="item2" value="お弁当" class="checkbox-input hidden" checked>
+                            <label for="item2" class="checkbox-label">🍱 お弁当</label>
+                        </div>
+                        <div>
+                            <input type="checkbox" id="item3" value="補食(ゼリー等)" class="checkbox-input hidden">
+                            <label for="item3" class="checkbox-label">🍌 補食</label>
+                        </div>
+                        <div>
+                            <input type="checkbox" id="item4" value="着替え" class="checkbox-input hidden" checked>
+                            <label for="item4" class="checkbox-label">👕 着替え</label>
+                        </div>
+                        <div>
+                            <input type="checkbox" id="item5" value="タオル" class="checkbox-input hidden" checked>
+                            <label for="item5" class="checkbox-label">🧣 タオル</label>
+                        </div>
+                        <div>
+                            <input type="checkbox" id="item6" value="雨具" class="checkbox-input hidden">
+                            <label for="item6" class="checkbox-label">☔ 雨具</label>
+                        </div>
+                        <div>
+                            <input type="checkbox" id="item7" value="ビブス" class="checkbox-input hidden">
+                            <label for="item7" class="checkbox-label">🎽 ビブス</label>
+                        </div>
+                        <div>
+                            <input type="checkbox" id="item8" value="防寒着" class="checkbox-input hidden">
+                            <label for="item8" class="checkbox-label">🧥 防寒着</label>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 移動・車・費用 -->
+            <div class="bg-pink-50 p-3 rounded-lg space-y-3">
+                <h2 class="font-bold text-pink-800 text-sm border-b pb-1 border-pink-200">🚗 車・費用・その他</h2>
+                
+                <div>
+                    <label class="block text-xs font-bold text-gray-700">▶配車</label>
+                    <input type="text" id="carAllocation" placeholder="例: 各自現地集合、または調整中" class="mt-1 block w-full rounded-md border-gray-300 shadow-sm p-2 border text-sm">
+                </div>
+
+                <div>
+                    <label class="block text-xs font-bold text-gray-700">▶荷物車</label>
+                    <input type="text" id="luggageCar" placeholder="例: ○○さん、○○コーチ" class="mt-1 block w-full rounded-md border-gray-300 shadow-sm p-2 border text-sm">
+                </div>
+
+                <div>
+                    <label class="block text-xs font-bold text-gray-700">▶費用</label>
+                    <input type="text" id="cost" placeholder="例: 1台500円、遠征費1,000円、なし" class="mt-1 block w-full rounded-md border-gray-300 shadow-sm p-2 border text-sm">
+                </div>
+
+                <div>
+                    <label class="block text-xs font-bold text-gray-700">備考</label>
+                    <textarea id="notes" rows="3" placeholder="（例）雨天中止の場合はAM6:00までに連絡します。" class="mt-1 block w-full rounded-md border-gray-300 shadow-sm p-2 border text-sm"></textarea>
+                </div>
+            </div>
+
+        </div>
+
+        <!-- ボタン -->
+        <div class="mt-6 space-y-2">
+            <button onclick="generateText()" class="w-full bg-blue-600 hover:bg-blue-700 text-white font-bold py-3 px-4 rounded-lg shadow transition duration-200 text-base">
+                📝 連絡文を作成する
+            </button>
+        </div>
+
+        <!-- 出力エリア -->
+        <div class="mt-6 border-t pt-4">
+            <label class="block text-sm font-bold text-gray-700 mb-2">生成された文章</label>
+            <textarea id="outputText" rows="14" readonly class="w-full p-3 bg-gray-50 border border-gray-300 rounded-md text-sm font-mono focus:outline-none"></textarea>
+            
+            <button id="copyBtn" onclick="copyToClipboard()" class="w-full mt-2 bg-green-600 hover:bg-green-700 text-white font-bold py-3 px-4 rounded-lg shadow transition duration-200 hidden">
+                📋 クリップボードにコピー
+            </button>
+            <p id="copyMsg" class="text-green-600 text-center font-bold mt-2 hidden">コピーしました！そのままLINEに貼り付けられます。</p>
+        </div>
+    </div>
+
+    <script>
+        // 本日の日付をデフォルトでセット
+        document.getElementById('matchDate').valueAsDate = new Date();
+
+        function generateText() {
+            // 入力値の取得
+            const matchName = document.getElementById('matchName').value || "サッカー活動";
+            const touban = document.getElementById('touban').value;
+            const dateVal = document.getElementById('matchDate').value;
+            const location = document.getElementById('location').value;
+            const meetingPlace = document.getElementById('meetingPlace').value;
+            
+            // 集合時間の取得（時・分）
+            const meetingHour = document.getElementById('meetingHour').value;
+            const meetingMinute = document.getElementById('meetingMinute').value;
+            const formattedMeetingTime = `${meetingHour}時${meetingMinute}分`;
+
+            // 試合開始時間の取得（時・分）
+            const startHour = document.getElementById('startHour').value;
+            const startMinute = document.getElementById('startMinute').value;
+            const formattedStartTime = `${startHour}時${startMinute}分`;
+            
+            const coach = document.getElementById('coach').value;
+            
+            // 試合形態
+            const playersCount = document.getElementById('playersCount').value;
+            const totalPlayers = document.getElementById('totalPlayers').value;
+            const gameMinutes = document.getElementById('gameMinutes').value;
+            const gameType = document.querySelector('input[name="gameType"]:checked').value;
+            
+            const clothing = document.getElementById('clothing').value;
+            const carAllocation = document.getElementById('carAllocation').value;
+            const luggageCar = document.getElementById('luggageCar').value;
+            const cost = document.getElementById('cost').value;
+            const notes = document.getElementById('notes').value;
+
+            // 日付のフォーマット (YYYY-MM-DD -> MM/DD (曜日))
+            let formattedDate = "";
+            if (dateVal) {
+                const d = new Date(dateVal);
+                const week = ["日", "月", "火", "水", "木", "金", "土"];
+                formattedDate = `${d.getMonth() + 1}月${d.getDate()}日(${week[d.getDay()]})`;
+            }
+
+            // 試合形態テキストの作成
+            let gameStyle = "未定";
+            if (playersCount || gameMinutes) {
+                const pText = playersCount ? `${playersCount}人制` : "";
+                const gText = gameMinutes ? `${gameMinutes}${gameType}` : "";
+                gameStyle = [pText, gText].filter(Boolean).join('、');
+            }
+
+            // チェックされた持ち物の取得
+            const checkedBelongings = [];
+            const checkboxes = document.querySelectorAll('.checkbox-input:checked');
+            checkboxes.forEach(cb => {
+                checkedBelongings.push(cb.value);
+            });
+
+            // 文章テンプレートの組み立て
+            let text = `【連絡】${matchName}について\n\n`;
+            text += `当番：${touban || "未定"}\n`;
+            text += `日付：${formattedDate || "未定"}\n`;
+            text += `▶場所：${location || "未定"}\n`;
+            text += `▶集合場所：${meetingPlace || "未定"}\n`;
+            text += `▶集合時間：${formattedMeetingTime}\n`;
+            text += `▶試合開始時間：${formattedStartTime}\n`;
+            text += `▶引率コーチ：${coach || "未定"}\n`;
+            text += `▶試合形態：${gameStyle}\n`;
+            text += `▶参加選手：${totalPlayers || "未定"}\n`;
+            text += `▶服装：${clothing || "未定"}\n`;
+            
+            // 持ち物（用具含む）の出力
+            text += `▶持ち物：`;
+            if (checkedBelongings.length > 0) {
+                text += checkedBelongings.join('、') + `\n`;
+            } else {
+                text += `特になし\n`;
+            }
+            
+            text += `▶配車：${carAllocation || "未定"}\n`;
+            text += `▶荷物車：${luggageCar || "未定"}\n`;
+            text += `▶費用：${cost || "なし"}\n`;
+            
+            if (notes) {
+                text += `\n備考：\n${notes}\n`;
+            }
+
+            // 出力
+            document.getElementById('outputText').value = text;
+            
+            // コピーボタンの表示
+            document.getElementById('copyBtn').classList.remove('hidden');
+            document.getElementById('copyMsg').classList.add('hidden');
+            
+            // スムーズに結果エリアへスクロール
+            document.getElementById('outputText').scrollIntoView({ behavior: 'smooth' });
+        }
+
+        function copyToClipboard() {
+            const outputText = document.getElementById('outputText');
+            outputText.select();
+            outputText.setSelectionRange(0, 99999); // モバイル対応
+
+            navigator.clipboard.writeText(outputText.value).then(() => {
+                const msg = document.getElementById('copyMsg');
+                msg.classList.remove('hidden');
+                setTimeout(() => {
+                    msg.classList.add('hidden');
+                }, 3000);
+            }).catch(err => {
+                alert('コピーに失敗しました。お手数ですが手動で選択してコピーしてください。');
+            });
+        }
+    </script>
+</body>
+</html>
